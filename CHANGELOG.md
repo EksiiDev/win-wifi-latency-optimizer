@@ -3,6 +3,13 @@
 All notable changes to **win-wifi-latency-optimizer** are documented in this file.
 This project adheres to [Conventional Commits](https://www.conventionalcommits.org/) and [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-13
+
+### 🐛 Bug Fixes
+- **(ping)** Filter out unspecified `0.0.0.0` / `::` VPN, WARP, WireGuard, and PPPoE tunnel routes during default gateway detection
+- **(ping)** Prefer the active physical Wi-Fi adapter's IPv4 default gateway and fall back cleanly to external targets (`1.1.1.1` / `8.8.8.8`) when no local gateway IP is available
+- **(ping)** Guard custom ping targets and individual `SendPingAsync` calls against invalid addresses so option `[3]` never throws
+
 ## [1.0.0] - 2026-12-12
 
 ### ✨ Features

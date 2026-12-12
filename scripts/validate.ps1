@@ -55,6 +55,16 @@ foreach ($word in $forbidden) {
 }
 Write-Host "  [PASS] Script is 100% game-agnostic." -ForegroundColor Green
 
+Write-Host "=== [3b/4] Checking Safe Gateway Detection (No 0.0.0.0 Crash) ===" -ForegroundColor Cyan
+$menuIdx = $psCode.IndexOf('# Main Menu Loop')
+if ($menuIdx -lt 0) { throw "Main Menu Loop marker not found." }
+Invoke-Expression ($psCode.Substring(0, $menuIdx))
+$detectedGw = Get-ValidGateway
+if ($detectedGw -eq '0.0.0.0' -or $detectedGw -eq '::' -or $detectedGw -eq '::0') {
+    throw "Get-ValidGateway returned unspecified address: $detectedGw"
+}
+Write-Host "  [PASS] Get-ValidGateway returned safe value: $(if ($detectedGw) { $detectedGw } else { '<null>' })" -ForegroundColor Green
+
 Write-Host "=== [4/4] Running End-to-End cmd.exe Smoke Test (Turkish Path + Spaces + Parens, TR & EN) ===" -ForegroundColor Cyan
 $testDir = Join-Path $env:TEMP ("İndirilenler Masaüstü (CI Test " + (Get-Random) + ")")
 New-Item -ItemType Directory -Path $testDir -Force | Out-Null

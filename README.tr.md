@@ -149,16 +149,16 @@ Araç, her bilgisayardaki Wi-Fi sürücüsünün desteklediği gelişmiş özell
 ## 🛡️ Güvenlik, Şeffaflık, Otomatik Yedek ve Geri Alma
 
 - **%100 Açık Kaynak Düz Metin:** Sıfır şifreleme (*obfuscation*), sıfır dış indirme, sıfır telemetri. Çalıştırmadan önce Not Defteri'nde veya GitHub'da tüm satırları tek tek okuyabilirsiniz.
-- **Bütünlük & VirusTotal Doğrulaması (`v1.0.0`):**
+- **Bütünlük & VirusTotal Doğrulaması (`v1.0.1`):**
   - `WiFi-Latency-Optimizer.bat` yayınlanan SHA-256 özeti:
     ```text
-    8322afcb889fb279214fed6afa7f847521d1ac44f6a5a44718009588f314b269
+    050e0c18e7bf08b4003353cde1586b6b577c594ef747a574ce48675b075ab42a
     ```
   - Çalıştırmadan önce yerel doğrulama:
     ```powershell
     (Get-FileHash .\WiFi-Latency-Optimizer.bat -Algorithm SHA256).Hash
     ```
-  - Dosyayı veya hash değerini doğrudan [**VirusTotal**](https://www.virustotal.com/gui/file/8322afcb889fb279214fed6afa7f847521d1ac44f6a5a44718009588f314b269) üzerinden kontrol edebilirsiniz.
+  - Dosyayı veya hash değerini doğrudan [**VirusTotal**](https://www.virustotal.com/gui/file/050e0c18e7bf08b4003353cde1586b6b577c594ef747a574ce48675b075ab42a) üzerinden kontrol edebilirsiniz.
 - **Otomatik Orijinal Yedek:** `[1]` ilk çalıştırıldığında tüm orijinal ayarlar `%USERPROFILE%\WiFiLatencyOptimizer_Backup.json` dosyasına kaydedilir; tekrar çalıştırmalarda ilk yedeğin üzerine yazılmaz.
 - **Tek Tıkla Geri Alma:** **`[2]`** seçeneği tüm Windows ve Wi-Fi sürücü ayarlarını tek tıkla eski hâline döndürür.
 

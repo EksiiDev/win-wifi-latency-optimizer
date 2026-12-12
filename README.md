@@ -151,16 +151,16 @@ Unsupported properties on a given driver are cleanly skipped — no invalid regi
 ## 🛡️ Safety, Transparency, Backup & Revert
 
 - **100% Plain-Text Open Source:** Zero obfuscation, zero external downloads, zero telemetry. You can read every single line directly in Notepad or on GitHub before running.
-- **Integrity & VirusTotal Verification (`v1.0.0`):**
+- **Integrity & VirusTotal Verification (`v1.0.1`):**
   - Published SHA-256 of `WiFi-Latency-Optimizer.bat`:
     ```text
-    8322afcb889fb279214fed6afa7f847521d1ac44f6a5a44718009588f314b269
+    050e0c18e7bf08b4003353cde1586b6b577c594ef747a574ce48675b075ab42a
     ```
   - Verify locally before running:
     ```powershell
     (Get-FileHash .\WiFi-Latency-Optimizer.bat -Algorithm SHA256).Hash
     ```
-  - Or inspect the file / hash directly on [**VirusTotal**](https://www.virustotal.com/gui/file/8322afcb889fb279214fed6afa7f847521d1ac44f6a5a44718009588f314b269).
+  - Or inspect the file / hash directly on [**VirusTotal**](https://www.virustotal.com/gui/file/050e0c18e7bf08b4003353cde1586b6b577c594ef747a574ce48675b075ab42a).
 - **Automatic Original Backup:** On the first run of `[1]`, all original settings are saved to `%USERPROFILE%\WiFiLatencyOptimizer_Backup.json`. Subsequent runs preserve that initial backup so it is never overwritten with modified values.
 - **1-Click Full Revert:** Selecting **`[2]`** restores every modified Windows & Wi-Fi driver setting from backup (or safely resets only managed keys to Windows defaults if no backup file exists).
 

@@ -32,7 +32,7 @@ try {
     $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 } catch {}
 
-$Script:Version = "1.0.0"
+$Script:Version = "1.0.1"
 $Script:BackupPath = Join-Path $env:USERPROFILE "WiFiLatencyOptimizer_Backup.json"
 $Script:SubgroupWifi = "19cbb8fa-5279-450e-9fac-8a3d5fedd0c1"
 $Script:SettingPowerSave = "12bbebe6-58d6-4636-95bb-3217ef867c1a"
@@ -415,26 +415,55 @@ function Invoke-Revert {
     }
 }
 
+function Get-ValidGateway {
+    # 1. Prefer the active physical Wi-Fi adapter's IPv4 default gateway (avoids VPN/WARP 0.0.0.0 tunnel routes)
+    $wifi = Get-ActiveWifiAdapter
+    if ($wifi) {
+        $ipCfg = Get-NetIPConfiguration -InterfaceAlias $wifi.Name -ErrorAction SilentlyContinue
+        $wifiGw = if ($ipCfg -and $ipCfg.IPv4DefaultGateway) { ($ipCfg.IPv4DefaultGateway | Select-Object -First 1).NextHop } else { $null }
+        if ($wifiGw -and $wifiGw -ne '0.0.0.0' -and $wifiGw -ne '::' -and $wifiGw -match '^\d+\.\d+\.\d+\.\d+$') {
+            return $wifiGw
+        }
+    }
+
+    # 2. Fallback: scan all IPv4 default routes excluding unspecified 0.0.0.0 / :: tunnel routes
+    $routes = Get-NetRoute -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue |
+        Where-Object { $_.NextHop -and $_.NextHop -ne '0.0.0.0' -and $_.NextHop -ne '::' -and $_.NextHop -match '^\d+\.\d+\.\d+\.\d+$' } |
+        Sort-Object RouteMetric, InterfaceMetric
+
+    $best = $routes | Select-Object -First 1
+    if ($best) { return $best.NextHop }
+    return $null
+}
+
 function Invoke-PingTest {
     Write-Host ""
-    $gw = (Get-NetRoute -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue | Sort-Object RouteMetric, InterfaceMetric | Select-Object -First 1).NextHop
-    if (-not $gw) {
-        Write-Host ("[" + (T "HATA" "ERROR") + "] " + (T "Aktif bir ag gecidi (Gateway) bulunamadi." "No active default gateway found.")) -ForegroundColor Red
-        return
+    $gw = Get-ValidGateway
+    $hasGw = ($null -ne $gw)
+    if (-not $hasGw) {
+        Write-Host ("[" + (T "BILGI" "INFO") + "] " + (T "Yerel IPv4 ag gecidi bulunamadi (VPN/tunel aktif olabilir); sadece dis sunucular test edilecek." "No local IPv4 gateway found (VPN/tunnel may be active); testing external targets only.")) -ForegroundColor Yellow
     }
 
     $custom = Read-Host (T "Ozel hedef IP/alan adi (varsayilan 1.1.1.1 + 8.8.8.8 icin Enter)" "Optional custom IP/host (press Enter for default 1.1.1.1 + 8.8.8.8)")
     $target2 = "1.1.1.1"
     $label2  = "Cloudflare (1.1.1.1)"
     if ($custom -and $custom.Trim().Length -gt 0) {
-        $target3 = $custom.Trim()
-        $label3  = $target3
+        $cand = $custom.Trim()
+        if ($cand -eq '0.0.0.0' -or $cand -eq '::' -or $cand -eq '::0') {
+            Write-Host ("[" + (T "UYARI" "WARN") + "] " + (T "Gecersiz hedef ($cand), varsayilan 8.8.8.8 kullanilacak." "Invalid target ($cand), falling back to 8.8.8.8.")) -ForegroundColor Yellow
+            $target3 = "8.8.8.8"
+            $label3  = "Google (8.8.8.8)"
+        } else {
+            $target3 = $cand
+            $label3  = $cand
+        }
     } else {
         $target3 = "8.8.8.8"
         $label3  = "Google (8.8.8.8)"
     }
 
-    Write-Host ("`n>>> " + (T "Canli Ping & Jitter Testi (20 paket)" "Live Ping & Jitter Test (20 packets)") + " | Gateway: $gw") -ForegroundColor Cyan
+    $gwHeader = if ($hasGw) { $gw } else { "N/A (VPN/Tunnel)" }
+    Write-Host ("`n>>> " + (T "Canli Ping & Jitter Testi (20 paket)" "Live Ping & Jitter Test (20 packets)") + " | Gateway: $gwHeader") -ForegroundColor Cyan
     Write-Host ("    #  | {0,-14} | {1,-16} | {2}" -f (T "Gateway(Yerel)" "Gateway(Local)"), $target2, $target3) -ForegroundColor DarkGray
 
     $p1 = New-Object System.Net.NetworkInformation.Ping
@@ -445,16 +474,39 @@ function Invoke-PingTest {
     $lossTag = T "  KAYIP" "   LOSS"
 
     for ($i = 1; $i -le 20; $i++) {
-        $t1 = $p1.SendPingAsync($gw, 1500)
-        $t2 = $p2.SendPingAsync($target2, 1500)
-        $t3 = $p3.SendPingAsync($target3, 1500)
-        try { [System.Threading.Tasks.Task]::WaitAll(@($t1, $t2, $t3)) } catch {}
+        $t1 = $null; $t2 = $null; $t3 = $null
+        $tasks = New-Object System.Collections.Generic.List[System.Threading.Tasks.Task]
+        if ($hasGw) {
+            try { $t1 = $p1.SendPingAsync($gw, 1500); [void]$tasks.Add($t1) } catch { $t1 = $null }
+        }
+        try { $t2 = $p2.SendPingAsync($target2, 1500); [void]$tasks.Add($t2) } catch { $t2 = $null }
+        try { $t3 = $p3.SendPingAsync($target3, 1500); [void]$tasks.Add($t3) } catch { $t3 = $null }
 
-        if ($t1.Status -eq 'RanToCompletion' -and $t1.Result.Status -eq 'Success') { $r1 = $t1.Result.RoundtripTime; $a1 += $r1; $s1 = "{0,4} ms" -f $r1 } else { $r1 = -1; $l1++; $s1 = $lossTag }
-        if ($t2.Status -eq 'RanToCompletion' -and $t2.Result.Status -eq 'Success') { $r2 = $t2.Result.RoundtripTime; $a2 += $r2; $s2 = "{0,4} ms" -f $r2 } else { $r2 = -1; $l2++; $s2 = $lossTag }
-        if ($t3.Status -eq 'RanToCompletion' -and $t3.Result.Status -eq 'Success') { $r3 = $t3.Result.RoundtripTime; $a3 += $r3; $s3 = "{0,4} ms" -f $r3 } else { $r3 = -1; $l3++; $s3 = $lossTag }
+        if ($tasks.Count -gt 0) {
+            try { [System.Threading.Tasks.Task]::WaitAll($tasks.ToArray()) } catch {}
+        }
 
-        $color = if ($r1 -ge 25 -or $r2 -ge 85 -or $r3 -ge 85 -or $r1 -lt 0 -or $r2 -lt 0 -or $r3 -lt 0) { 'Yellow' } else { 'Gray' }
+        if (-not $hasGw) {
+            $r1 = 0; $s1 = "    N/A"
+        } elseif ($t1 -and $t1.Status -eq 'RanToCompletion' -and $t1.Result.Status -eq 'Success') {
+            $r1 = $t1.Result.RoundtripTime; $a1 += $r1; $s1 = "{0,4} ms" -f $r1
+        } else {
+            $r1 = -1; $l1++; $s1 = $lossTag
+        }
+
+        if ($t2 -and $t2.Status -eq 'RanToCompletion' -and $t2.Result.Status -eq 'Success') {
+            $r2 = $t2.Result.RoundtripTime; $a2 += $r2; $s2 = "{0,4} ms" -f $r2
+        } else {
+            $r2 = -1; $l2++; $s2 = $lossTag
+        }
+
+        if ($t3 -and $t3.Status -eq 'RanToCompletion' -and $t3.Result.Status -eq 'Success') {
+            $r3 = $t3.Result.RoundtripTime; $a3 += $r3; $s3 = "{0,4} ms" -f $r3
+        } else {
+            $r3 = -1; $l3++; $s3 = $lossTag
+        }
+
+        $color = if (($hasGw -and ($r1 -ge 25 -or $r1 -lt 0)) -or $r2 -ge 85 -or $r3 -ge 85 -or $r2 -lt 0 -or $r3 -lt 0) { 'Yellow' } else { 'Gray' }
         Write-Host ("    {0,2} |    {1,-11} |     {2,-12} | {3}" -f $i, $s1, $s2, $s3) -ForegroundColor $color
         Start-Sleep -Milliseconds 180
     }
@@ -474,7 +526,7 @@ function Invoke-PingTest {
     }
 
     Write-Host ("`n--- " + (T "OZET" "SUMMARY") + " ---") -ForegroundColor Cyan
-    Format-Stat ("Gateway ($gw)") $a1 $l1
+    if ($hasGw) { Format-Stat ("Gateway ($gw)") $a1 $l1 }
     Format-Stat $label2 $a2 $l2
     Format-Stat $label3 $a3 $l3
 }
