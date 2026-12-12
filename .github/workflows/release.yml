@@ -1,0 +1,71 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    name: Validate before Release
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run validation suite
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\validate.ps1
+
+  publish:
+    name: Build Changelog & Publish GitHub Release
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify CRLF preserved in .bat asset
+        run: |
+          python3 -c '
+          data = open("WiFi-Latency-Optimizer.bat", "rb").read()
+          assert not data.startswith(b"\xef\xbb\xbf"), "UTF-8 BOM found!"
+          cr = data.count(b"\r")
+          lf = data.count(b"\n")
+          assert cr > 0 and cr == lf, f"CRLF mismatch: CR={cr} LF={lf}"
+          print(f"Verified CRLF intact: CR={cr}, LF={lf}")
+          '
+
+      - name: Generate Release Notes with git-cliff
+        uses: orhun/git-cliff-action@v4
+        with:
+          config: cliff.toml
+          args: --latest --strip header
+        env:
+          OUTPUT: release_body.md
+
+      - name: Package Release Artifacts & SHA-256
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          sha256sum WiFi-Latency-Optimizer.bat > WiFi-Latency-Optimizer.bat.sha256
+          zip -q "WiFi-Latency-Optimizer-${TAG}.zip" WiFi-Latency-Optimizer.bat README.md README.tr.md LICENSE
+          cat WiFi-Latency-Optimizer.bat.sha256
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "Wi-Fi & Hotspot Latency Optimizer ${{ github.ref_name }}"
+          body_path: release_body.md
+          draft: false
+          prerelease: false
+          files: |
+            WiFi-Latency-Optimizer.bat
+            WiFi-Latency-Optimizer.bat.sha256
+            WiFi-Latency-Optimizer-${{ github.ref_name }}.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

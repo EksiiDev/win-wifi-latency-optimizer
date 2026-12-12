@@ -1,0 +1,30 @@
+#!/bin/sh
+# Enforce Conventional Commits format before allowing a commit.
+# Enable via: git config core.hooksPath .githooks
+
+COMMIT_MSG_FILE="$1"
+FIRST_LINE="$(head -n 1 "$COMMIT_MSG_FILE" | tr -d '\r')"
+
+# Allow merge/revert auto-generated messages
+case "$FIRST_LINE" in
+  Merge\ *|Revert\ *) exit 0 ;;
+esac
+
+PATTERN='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-zA-Z0-9._/-]+\))?!?: .+'
+
+if ! printf '%s\n' "$FIRST_LINE" | grep -Eq "$PATTERN"; then
+  echo ""
+  echo "ERROR: Commit message does not follow Conventional Commits!"
+  echo "  Received: $FIRST_LINE"
+  echo ""
+  echo "  Expected format: <type>(optional scope): <short description>"
+  echo "  Allowed types:   feat, fix, docs, perf, refactor, ci, build, test, chore, style, revert"
+  echo "  Examples:"
+  echo "    feat(wifi): add 6 GHz preferred band option"
+  echo "    fix(launcher): handle spaces in folder paths"
+  echo "    docs: update benchmark table in README"
+  echo ""
+  exit 1
+fi
+
+exit 0
