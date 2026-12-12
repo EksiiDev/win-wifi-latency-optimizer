@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/banner.png" alt="Windows Wi-Fi & Hotspot Latency Optimizer Banner" width="100%" />
+
 # ⚡ Windows Wi-Fi & Hotspot Latency Optimizer
 
 **A single-file, zero-dependency Windows 10/11 utility that eliminates Wi-Fi & mobile hotspot ping spikes, jitter, and background bufferbloat for online gaming, voice/video calls, cloud gaming, and real-time workloads.**
@@ -24,9 +26,9 @@
 - [Measured Before / After Results](#-measured-before--after-results)
 - [Features & What It Optimizes](#-features--what-it-optimizes)
 - [Quick Start](#-quick-start)
-- [Interactive Menu](#-interactive-menu)
+- [Live Terminal Demo](#-live-terminal-demo)
 - [Supported Wi-Fi Adapters](#-supported-wi-fi-adapters)
-- [Safety, Backup & Revert](#-safety-backup--revert)
+- [Safety, Transparency, Backup & Revert](#-safety-transparency-backup--revert)
 - [Development & Releases](#-development--releases)
 - [License](#-license)
 
@@ -102,7 +104,13 @@ Real-world measurement captured on a Windows 11 laptop (`Intel Wi-Fi 7 BE200`) c
 
 ---
 
-## 🖥️ Interactive Menu
+## 🖥️ Live Terminal Demo
+
+<div align="center">
+  <img src="assets/demo.gif" alt="Windows Wi-Fi & Hotspot Latency Optimizer Live Demo" width="820" />
+</div>
+
+### Interactive Menu
 
 ```text
 ==================================================================
@@ -136,14 +144,25 @@ The script dynamically inspects `Get-NetAdapterAdvancedProperty` and validates e
 
 Unsupported properties on a given driver are cleanly skipped — no invalid registry values are ever forced.
 
+> 💬 **Using a Realtek, MediaTek, or Qualcomm adapter?** Share your `Get-NetAdapterAdvancedProperty` output or before/after test results in [**GitHub Discussions**](https://github.com/EksiiDev/win-wifi-latency-optimizer/discussions) so we can expand vendor coverage in `v1.1`!
+
 ---
 
-## 🛡️ Safety, Backup & Revert
+## 🛡️ Safety, Transparency, Backup & Revert
 
-- On the first run of `[1]`, all original settings are saved to `%USERPROFILE%\WiFiLatencyOptimizer_Backup.json`.
-- Subsequent runs preserve your original backup so it is never overwritten with already-modified values.
-- Selecting **`[2]`** restores every modified Windows & Wi-Fi driver setting from that backup (or safely resets only managed keys to Windows defaults if no backup file is present).
-- 100% open-source, human-readable Batch + PowerShell — inspect every single line right in Notepad before running.
+- **100% Plain-Text Open Source:** Zero obfuscation, zero external downloads, zero telemetry. You can read every single line directly in Notepad or on GitHub before running.
+- **Integrity & VirusTotal Verification (`v1.0.0`):**
+  - Published SHA-256 of `WiFi-Latency-Optimizer.bat`:
+    ```text
+    8322afcb889fb279214fed6afa7f847521d1ac44f6a5a44718009588f314b269
+    ```
+  - Verify locally before running:
+    ```powershell
+    (Get-FileHash .\WiFi-Latency-Optimizer.bat -Algorithm SHA256).Hash
+    ```
+  - Or inspect the file / hash directly on [**VirusTotal**](https://www.virustotal.com/gui/file/8322afcb889fb279214fed6afa7f847521d1ac44f6a5a44718009588f314b269).
+- **Automatic Original Backup:** On the first run of `[1]`, all original settings are saved to `%USERPROFILE%\WiFiLatencyOptimizer_Backup.json`. Subsequent runs preserve that initial backup so it is never overwritten with modified values.
+- **1-Click Full Revert:** Selecting **`[2]`** restores every modified Windows & Wi-Fi driver setting from backup (or safely resets only managed keys to Windows defaults if no backup file exists).
 
 ---
 
@@ -166,3 +185,12 @@ Pushing a semantic version tag (e.g., `v1.0.0`) automatically runs validation, g
 ## 📄 License
 
 Distributed under the **MIT License**. See [LICENSE](LICENSE) for full terms.
+
+---
+
+<div align="center">
+
+**Did this tool stabilize your ping or eliminate hotspot lag?**
+Consider leaving a **⭐ Star** on this repository so others dealing with Wi-Fi / hotspot jitter can find it!
+
+</div>

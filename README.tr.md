@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/banner.png" alt="Windows Wi-Fi & Hotspot Gecikme Optimizasyonu Banner" width="100%" />
+
 # ⚡ Windows Wi-Fi & Hotspot Gecikme Optimizasyonu
 
 **Windows 10/11 bilgisayarlarda Wi-Fi ve mobil hotspot (5G/4.5G) kaynaklı ping sıçramalarını, jitter (dalgalanma) sorunlarını ve arka plan kuyruk şişmesini (*bufferbloat*) azaltan tek dosyalık, kurulumsuz optimizasyon aracı.**
@@ -24,9 +26,9 @@
 - [Ölçülmüş Öncesi / Sonrası Sonuçlar](#-ölçülmüş-öncesi--sonrası-sonuçlar)
 - [Özellikler ve Uygulanan Ayarlar](#-özellikler-ve-uygulanan-ayarlar)
 - [Hızlı Başlangıç](#-hızlı-başlangıç)
-- [Etkileşimli Menü](#-etkileşimli-menü)
+- [Canlı Terminal Demosu](#-canlı-terminal-demosu)
 - [Desteklenen Wi-Fi Kartları](#-desteklenen-wi-fi-kartları)
-- [Güvenlik, Otomatik Yedek ve Geri Alma](#-güvenlik-otomatik-yedek-ve-geri-alma)
+- [Güvenlik, Şeffaflık, Otomatik Yedek ve Geri Alma](#-güvenlik-şeffaflık-otomatik-yedek-ve-geri-alma)
 - [Geliştirme ve Sürüm Süreci](#-geliştirme-ve-sürüm-süreci)
 - [Lisans](#-lisans)
 
@@ -102,7 +104,13 @@ flowchart LR
 
 ---
 
-## 🖥️ Etkileşimli Menü
+## 🖥️ Canlı Terminal Demosu
+
+<div align="center">
+  <img src="assets/demo.gif" alt="Windows Wi-Fi & Hotspot Latency Optimizer Canlı Demo" width="820" />
+</div>
+
+### Etkileşimli Menü
 
 ```text
 ==================================================================
@@ -134,14 +142,25 @@ Araç, her bilgisayardaki Wi-Fi sürücüsünün desteklediği gelişmiş özell
 | **MediaTek** | MT7921, MT7922, MT7925 (RZ608 / RZ616) | ✅ Otomatik güvenli eşleştirme |
 | **Qualcomm / Killer** | QCNCM865, FastConnect 6900 / 7800 | ✅ Otomatik güvenli eşleştirme |
 
+> 💬 **Realtek, MediaTek veya Qualcomm kart mı kullanıyorsunuz?** Öncesi/sonrası test sonuçlarınızı veya `Get-NetAdapterAdvancedProperty` çıktınızı [**GitHub Discussions**](https://github.com/EksiiDev/win-wifi-latency-optimizer/discussions) bölümünde paylaşın, `v1.1` sürümünde kart desteğini birlikte genişletelim!
+
 ---
 
-## 🛡️ Güvenlik, Otomatik Yedek ve Geri Alma
+## 🛡️ Güvenlik, Şeffaflık, Otomatik Yedek ve Geri Alma
 
-- `[1]` ilk çalıştırıldığında bilgisayarın mevcut tüm orijinal ayarları `%USERPROFILE%\WiFiLatencyOptimizer_Backup.json` dosyasına yedeklenir.
-- Araç sonradan tekrar çalıştırılsa bile ilk orijinal yedeğin üzerine yazılmaz.
-- **`[2]`** seçeneği tüm Windows ve Wi-Fi sürücü ayarlarını tek tıkla eski hâline döndürür.
-- Tamamen açık kaynak, Not Defteri ile açılıp satır satır okunabilir Batch + PowerShell kodudur.
+- **%100 Açık Kaynak Düz Metin:** Sıfır şifreleme (*obfuscation*), sıfır dış indirme, sıfır telemetri. Çalıştırmadan önce Not Defteri'nde veya GitHub'da tüm satırları tek tek okuyabilirsiniz.
+- **Bütünlük & VirusTotal Doğrulaması (`v1.0.0`):**
+  - `WiFi-Latency-Optimizer.bat` yayınlanan SHA-256 özeti:
+    ```text
+    8322afcb889fb279214fed6afa7f847521d1ac44f6a5a44718009588f314b269
+    ```
+  - Çalıştırmadan önce yerel doğrulama:
+    ```powershell
+    (Get-FileHash .\WiFi-Latency-Optimizer.bat -Algorithm SHA256).Hash
+    ```
+  - Dosyayı veya hash değerini doğrudan [**VirusTotal**](https://www.virustotal.com/gui/file/8322afcb889fb279214fed6afa7f847521d1ac44f6a5a44718009588f314b269) üzerinden kontrol edebilirsiniz.
+- **Otomatik Orijinal Yedek:** `[1]` ilk çalıştırıldığında tüm orijinal ayarlar `%USERPROFILE%\WiFiLatencyOptimizer_Backup.json` dosyasına kaydedilir; tekrar çalıştırmalarda ilk yedeğin üzerine yazılmaz.
+- **Tek Tıkla Geri Alma:** **`[2]`** seçeneği tüm Windows ve Wi-Fi sürücü ayarlarını tek tıkla eski hâline döndürür.
 
 ---
 
@@ -164,3 +183,12 @@ Yeni bir sürüm etiketi (`v1.0.0` vb.) push edildiğinde GitHub Actions otomati
 ## 📄 Lisans
 
 **MIT Lisansı** altında dağıtılmaktadır. Ayrıntılar için [LICENSE](LICENSE) dosyasına bakın.
+
+---
+
+<div align="center">
+
+**Bu araç pinginizi düşürdüyse veya hotspot takılmalarını çözdüyse:**
+Benzer sorun yaşayanların bulabilmesi için repoya **⭐ Star (Yıldız)** bırakabilirsiniz!
+
+</div>
