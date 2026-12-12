@@ -1,0 +1,14 @@
+# User backups & diagnostic logs
+*_Backup.json
+*.log
+*.tmp
+*.sha256
+*.zip
+release_body.md
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
