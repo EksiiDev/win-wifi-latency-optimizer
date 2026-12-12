@@ -1,0 +1,32 @@
+name: Bug Report
+description: Report an issue with WiFi-Latency-Optimizer.bat
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue clearly.
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows Version
+      placeholder: "e.g., Windows 11 24H2 (Turkish / English)"
+    validations:
+      required: true
+  - type: input
+    id: adapter
+    attributes:
+      label: Wi-Fi Adapter Model
+      placeholder: "e.g., Intel Wi-Fi 6E AX211 / Realtek RTL8852BE"
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Console Output / Ping Test Result
+      description: Paste any error message or [3] Ping & Jitter output.
+      render: text

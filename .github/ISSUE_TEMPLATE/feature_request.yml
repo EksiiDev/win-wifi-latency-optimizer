@@ -1,0 +1,17 @@
+name: Feature Request
+description: Suggest an improvement, new Wi-Fi adapter rule, or diagnostic feature
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Feature
+      description: Describe what you'd like to add and why it helps reduce latency/jitter.
+    validations:
+      required: true
+  - type: textarea
+    id: hardware
+    attributes:
+      label: Hardware / Network Context (optional)
+      placeholder: "e.g., MediaTek MT7922, 6 GHz hotspot, USB tethering"
